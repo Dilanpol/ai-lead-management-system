@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Lead Management System</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(
+        135deg,
+        #eef2ff,
+        #e0f2fe
+      );
+      display: flex;
+      justify-content: center;
+      padding-top: 60px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input,
+    textarea {
+      padding: 14px;
+      font-size: 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #2563eb;
+    }
+
+    button {
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    #result {
+      margin-top: 20px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .container {
+      width: 700px;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      margin-bottom: 25px;
+    }
+
+    textarea {
+      padding: 14px;
+      font-size: 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+      resize: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>AI Lead Management System</h1>
+
+<p class="subtitle">
+  Submit a lead and let AI automatically classify it.
+</p>
+
+<form id="leadForm">
+  <input
+    type="text"
+    id="name"
+    placeholder="Your name"
+    required
+  >
+
+  <input
+    type="email"
+    id="email"
+    placeholder="Your email"
+    required
+  >
+
+  <textarea
+    id="message"
+    rows="6"
+    placeholder="Tell us what you need"
+    required
+  ></textarea>
+
+  <button type="submit">
+    Submit Lead
+  </button>
+</form>
+
+<div id="result"></div>
+
+<script>
+document
+  .getElementById("leadForm")
+  .addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    const result = document.getElementById("result");
+
+    result.textContent = "Sending...";
+
+    try {
+
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: document.getElementById("name").value,
+          email: document.getElementById("email").value,
+          message: document.getElementById("message").value
+        })
+      });
+
+      const data = await response.json();
+
+      result.textContent =
+        data.message || "Lead submitted successfully";
+
+    } catch (error) {
+
+      result.textContent =
+        "Something went wrong";
+
+      console.error(error);
+    }
+});
+</script>
+
+</div>
+
+</body>
+</html>
