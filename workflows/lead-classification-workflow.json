@@ -1,0 +1,163 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-lead",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "245f3cc2-b276-4219-bfbd-822115d62ef6",
+      "name": "Webhook",
+      "webhookId": "b90b0750-0901-41d4-836c-f54bbdc29206"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://stjpcrhhsfqaqskgslpt.supabase.co/rest/v1/leads",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": \"{{ $('Webhook').item.json.body.name }}\",\n  \"email\": \"{{ $('Webhook').item.json.body.email }}\",\n  \"message\": \"{{ $('Webhook').item.json.body.message }}\",\n  \"priority\": \"{{ $json.priority }}\",\n  \"category\": \"{{ $json.category }}\",\n  \"ai_summary\": \"{{ $json.ai_summary }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        832,
+        0
+      ],
+      "id": "b5d998e9-ad5e-47ef-94e5-c2c3decf83a1",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GTTtUWO0x4w0cOdB",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this lead.\n\nName: {{ $json.body.name }}\n\nEmail: {{ $json.body.email }}\n\nMessage: {{ $json.body.message }}\n\nDetermine:\n\n* priority\n* category\n* short summary\n\nUse exactly these priority values:\n\nhigh\nmedium\nlow\n\nUse exactly these category values:\n\nautomation\nchatbot\nconsulting\nother\n\nDo not create any other category names.\n\nPriority rules:\n\nhigh:\n\n* explicitly says urgent, asap, immediately, this week, deadline\n* mentions budget is approved or available\n* wants to start right now\n* requests implementation with a specific timeline\n\nmedium:\n\n* requests a chatbot\n* requests automation\n* requests consulting\n* asks about pricing\n* asks about services\n* shows clear business interest\n\nlow:\n\n* vague inquiry\n* exploratory conversation\n* test message\n* no project details\n* no clear business intent\n\nUse only:\nhigh\nmedium\nlow\n\nImportant:\nDo not use \"high\" unless there is a clear sign of urgency, approved budget, immediate start, or a specific deadline.\nMost normal business inquiries should be classified as \"medium\".\n\nReturn ONLY valid JSON.\n\nDo not use markdown.\n\nDo not wrap the response in an \"output\" object.\n\nDo not use code blocks.\n\nDo not add explanations.\n\nDo not add any text before or after the JSON.\n\nThe response must exactly match this schema:\n\n{\n\"priority\": \"high|medium|low\",\n\"category\": \"automation|chatbot|consulting|other\",\n\"ai_summary\": \"string\"\n}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        272,
+        0
+      ],
+      "id": "7469e406-88d3-402a-94b8-0270c73610e7",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        272
+      ],
+      "id": "0788168f-3ef7-4044-96f4-1cdcc6145907",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WpBYU2LmcseLuo2k",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "try {\n  const data = JSON.parse($json.text);\n\n  return [{\n    json: {\n      priority: data.priority || 'medium',\n      category: data.category || 'other',\n      ai_summary: data.ai_summary || ''\n    }\n  }];\n} catch (error) {\n  return [{\n    json: {\n      priority: 'medium',\n      category: 'other',\n      ai_summary: 'Failed to parse AI response'\n    }\n  }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "5449112b-480a-462e-994f-5a9b84084d18",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "de29406c-8a56-4764-bf27-f6fbd00bf9ad",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "44b711d36f70f757988b367f2cf8bc22b7c2b817108e1a5f7541fc33e068cf69"
+  },
+  "nodeGroups": [],
+  "id": "mtOcMF9YCq0oxp8i",
+  "tags": []
+}
