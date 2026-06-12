@@ -1,7 +1,5 @@
 const axios = require("axios");
 
-const supabase = require("../config/supabase");
-
 const processLead = async ({ name, email, message }) => {
   console.log("New Lead:");
 
@@ -10,20 +8,6 @@ const processLead = async ({ name, email, message }) => {
     email,
     message,
   });
-
-  // const { error } = await supabase
-  //   .from("leads")
-  //   .insert([
-  //     {
-  //       name,
-  //       email,
-  //       message,
-  //     },
-  //   ]);
-
-  // if (error) {
-  //   throw error;
-  // }
 
   const response = await axios.post(
     process.env.N8N_WEBHOOK_URL,

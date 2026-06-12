@@ -10,17 +10,34 @@ const createLead = async (req, res) => {
     });
   }
 
-  const result = await processLead({
-    name,
-    email,
-    message,
-  });
+  if (!email.includes("@")) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid email",
+    });
+  }
 
-  return res.status(200).json({
-    success: true,
-    message: "Lead received",
-  });
-};
+  try {
+    await processLead({
+      name,
+      email,
+      message,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Lead received",
+    });
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+
+}
 
 module.exports = {
   createLead,
